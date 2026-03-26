@@ -13,14 +13,21 @@ import java.util.HashSet;
 @Slf4j
 public class KafkaSender {
 
-    @Value("${service1.rented-books.topic:rented-books}")
+    @Value("${service1.rentWQ   QAed-books.topic:rented-books}")
     private String rentedBooksTopic;
+    @Value("${service1.returned-books.topic}")
+    private String returnedBooksTopic;
+
     @Autowired
     private KafkaTemplate<String, Object> kafkaTemplate;
 
     public void sendBookRented(Book book) {
         log.info("Send notification to topic: {}, with data: {}", rentedBooksTopic, book);
         kafkaTemplate.send(rentedBooksTopic, book);
-        new HashSet<>()a
+    }
+
+    public void sendBookReturned(Book book) {
+        log.info("Send notification to topic: {}, with data: {}", rentedBooksTopic, book);
+        kafkaTemplate.send(returnedBooksTopic,book);
     }
 }

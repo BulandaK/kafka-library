@@ -4,7 +4,7 @@ databaseChangeLog:
       author: mpie
       changes:
         - createTable:
-            tableName: BOOK
+            tableName: book
             columns:
               - column:
                   name: isbn

@@ -36,4 +36,9 @@ public class BookController {
         return bookService.rentBook(clientName, isbn);
     }
 
+    @PatchMapping("/{isbn}/return")
+    public void returnBook(@PathVariable String isbn) {
+        log.info("Retrieved return request for book: {}", isbn);
+        bookService.returnBook(isbn);
+    }
 }
