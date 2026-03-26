@@ -32,6 +32,9 @@ public class BookService {
     @Transactional
     public BookDto createBook(BookDto bookDto) {
         Book entity = bookMapper.toEntity(bookDto);
+        if(nonNull(entity.getBorrower())){
+            kafkaSender.sendBookRented(entity);
+        }
         return bookMapper.toDto(bookRepository.save(entity));
     }
 
@@ -48,4 +51,15 @@ public class BookService {
         return bookMapper.toDto(book);
     }
 
+    @Transactional
+    public void returnBook(String isbn) {
+        Book book = bookRepository.findById(isbn)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book with given isbn does not exist"));
+        if (!nonNull(book.getBorrower())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Book with the given isbn number, doesn't have borrower.");
+        }
+        book.setBorrower(null);
+        bookRepository.save(book);
+        kafkaSender.sendBookReturned(book);
+    }
 }

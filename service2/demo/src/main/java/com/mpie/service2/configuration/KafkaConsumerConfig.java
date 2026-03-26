@@ -15,6 +15,7 @@ import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Configuration
 @EnableKafka
@@ -25,6 +26,12 @@ public class KafkaConsumerConfig {
 
     @Value("${service2.group.id}")
     private String groupId;
+
+    private static final Set<String> ALLOWED_CATEGORIES = Set.of(
+            "Science-Fiction",
+            "Naukowe",
+            "Others"
+    );
 
     @Bean
     public ConsumerFactory<String, Book> consumerFactory() {
@@ -46,9 +53,16 @@ public class KafkaConsumerConfig {
     public ConcurrentKafkaListenerContainerFactory<String, Book> kafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, Book> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
+        factory.setRecordFilterStrategy(record -> shouldDiscard(record.value()));
 
-        factory.setBatchListener(true);
+        factory.setBatchListener(false);
 
         return factory;
+    }
+    private boolean shouldDiscard(Book book) {
+        if (book == null || book.getCategory() == null) {
+            return true;
+        }
+        return !ALLOWED_CATEGORIES.contains(book.getCategory());
     }
 }
